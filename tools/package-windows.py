@@ -30,6 +30,12 @@ with cli.open("rb") as stream:
         digest.update(chunk)
 if digest.hexdigest() != "1ced3037c27ab68bd7e53e7ef5801293fea743ec7474b6318d2788c8d0bbf9a2":
     raise ValueError("Expected official @openai/codex 0.180.0-win32-x64")
+for filename, expected in {
+    "LICENSE-codex.txt":"d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc",
+    "NOTICE-codex.txt":"9d71575ecfd9a843fc1677b0efb08053c6ba9fd686a0de1a6f5382fd3c220915"
+}.items():
+    if hashlib.sha256((account/filename).read_bytes()).hexdigest() != expected:
+        raise ValueError("Codex legal file mismatch")
 for source in (cli,account/"LICENSE-codex.txt",account/"NOTICE-codex.txt"):
     shutil.copyfile(source,app/source.name)
 from release import inventory

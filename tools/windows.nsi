@@ -5,6 +5,7 @@ RequestExecutionLevel user
 !define RUN "Software\Microsoft\Windows\CurrentVersion\Run"
 !define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\LimitLoom"
 VIProductVersion "${VERSION}.0"
+VIAddVersionKey "CompanyName" "DarkRafas"
 VIAddVersionKey "ProductName" "LimitLoom"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"

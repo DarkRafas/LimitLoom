@@ -1,10 +1,18 @@
-# LimitLoom
+<p align="center"><img src="Desktop/Assets/LimitLoom.png" width="84" alt=""></p>
+<h1 align="center">LimitLoom</h1>
+<p align="center">Weekly AI usage, reset times and alerts on your desktop.</p>
+<p align="center"><a href="#choose-how-to-track-usage">Tracking modes</a> · <a href="#installation-and-removal">Installation</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CODE_SIGNING.md">Code signing policy</a></p>
 
-See how much of your weekly Codex or Claude Code allowance you’ve used, how much is left and when it resets. LimitLoom runs as a small desktop widget with a menu bar or tray icon.
+**1.6.0 · Local release candidate** &nbsp; Windows x64 · macOS Apple Silicon and Intel · Linux x64 (experimental)
 
-**1.5.2 release candidate · Unreleased.** No public installer or signing approval is implied. This project grew out of Codex Weekly Widget. It is independent of OpenAI and Anthropic.
+See how much of your Codex or Claude Code allowance is left before starting a long task. Keep the widget on top or tuck it into the tray or menu bar. Get an alert at 75%, 90% and 95% used.
 
-<img src="docs/images/LimitLoom.png" width="350" alt="Sample dashboard showing weekly Codex and Claude readings">
+<p align="center"><img src="docs/images/LimitLoom.png" width="350" alt="Dashboard with sample weekly usage and reset times"></p>
+
+<details>
+<summary>Compact view and preferences · sample data</summary>
+<p><img src="docs/images/LimitLoom-compact.png" width="320" alt="Compact weekly meters"> <img src="docs/images/LimitLoom-settings.png" width="320" alt="Provider, login and notification controls"></p>
+</details>
 
 ## Choose how to track usage
 
@@ -27,6 +35,20 @@ These steps describe candidate packages built from source. Verify the matching S
 - **Linux x64** — Extract the archive to a permanent directory and run ./LimitLoom there. Your desktop may need a status notifier extension. Turn off login, quit and remove the extracted folder to uninstall.
 
 On Mac and Linux, account mode needs a separately installed Codex client. For Claude Code, use Preferences → Claude Code setup and merge the adapter into your existing configuration. Remove its entry before moving the app. [Detailed guide](Desktop/README.md)
+
+## Frequently asked questions
+
+**Why does the percentage stay the same?** Local reports follow this computer. For remote work enable account mode and check the reading time, account and workspace. A successful refresh can return the same percentage.
+
+**Does closing the widget stop checks?** With Close to tray enabled, monitoring continues. Choose Quit LimitLoom from the tray or menu bar to exit.
+
+**Does it store my password?** LimitLoom leaves sign-in to the Codex client. The optional account mode uses that client's session. See [data storage and controls](PRIVACY.md).
+
+**Can I update over 1.5.2?** Quit the old instance first. Keep the same installation path and back up your preferences. The installer retains settings by default. Earlier Codex Weekly Widget installations are separate applications.
+
+## Project history
+
+LimitLoom grew from [Codex Weekly Widget](https://github.com/DarkRafas/codex-weekly-widget). The original Windows widget was followed by a shared cross-platform desktop app. The [earlier releases](https://github.com/DarkRafas/codex-weekly-widget/releases) are historical builds. This independent project is unaffiliated with OpenAI and Anthropic.
 
 ## Development
 

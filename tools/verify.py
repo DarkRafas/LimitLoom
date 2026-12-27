@@ -24,4 +24,13 @@ if "Avalonia" not in names or ("@openai/codex" in names) != (rid=="win-x64"):
     raise ValueError("Unexpected components")
 if not any(n.lower().endswith("runtime."+rid) for n in names):
     raise ValueError("Missing runtime")
+
+if data["metadata"]["component"]["name"] != "LimitLoom":
+    raise ValueError("Wrong product")
+if any(not c.get("licenses") for c in data["components"]):
+    raise ValueError("Missing component attribution")
+if not any(c["name"]=="Usage" and c["version"]==VERSION for c in data["components"]):
+    raise ValueError("Wrong shared library version")
+if not any(c["name"]=="Inter" and c["licenses"]==[{"license":{"id":"OFL-1.1"}}] for c in data["components"]):
+    raise ValueError("Missing Inter license")
 print(package, "verified", len(names), "components")

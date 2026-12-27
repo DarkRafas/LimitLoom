@@ -1,6 +1,15 @@
 # Release history
 
-## 1.5.2 · Unreleased candidate
+## 1.6.0 · Unreleased candidate
+
+- Tracks weekly local usage by default, with optional Codex account tracking and Claude Code integration.
+- Provides per-user Windows installation, two macOS architectures and an experimental Linux build.
+- Aligns app, shared library and installer product metadata. Adds versioned software inventories and font and library attributions.
+- Keeps automatic updates off in standard builds. The Windows installer is unsigned and the Mac archives are ad hoc signed for local validation only.
+
+[Code signing policy](CODE_SIGNING.md) · [Privacy](PRIVACY.md)
+
+## 1.5.2 · Internal
 
 - First-run local mode, optional online tracking, connection guidance and offline About documents.
 - Explicit Windows startup choice and optional preference removal on uninstall.

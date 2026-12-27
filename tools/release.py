@@ -35,6 +35,16 @@ def inventory(folder, rid):
             raise ValueError("Missing "+item)
     cache = Path(os.environ.get("NUGET_PACKAGES", Path.home()/".nuget/packages"))
     components, notices = [], {}
+    # Some MIT packages only ship a license expression and a copyright field.
+    mit = (REPO/"LICENSE").read_text(encoding="utf-8").split("Permission is hereby",1)[1]
+    ofl = (REPO/"docs/licenses/Inter-OFL.txt").read_text(encoding="utf-8")
+    if "SIL OPEN FONT LICENSE" not in ofl:
+        raise ValueError("Inter license missing")
+    notices[ofl] = ["Inter 3.19"]
+    components.append(dict(type="library", name="Inter", version="3.19",
+                           licenses=[{"license":{"id":"OFL-1.1"}}]))
+    if "Usage/"+VERSION not in deps["libraries"]:
+        raise ValueError("Shared library version mismatch")
     for key, data in sorted(deps["libraries"].items()):
         name, version = key.rsplit("/", 1)
         if name == "LimitLoom":
@@ -51,12 +61,20 @@ def inventory(folder, rid):
                 if license_tag.text != "MIT":
                     raise ValueError("Review license for "+name)
                 item["licenses"] = [{"license":{"id":"MIT"}}]
+                holder = spec.findtext(".//{*}copyright") or spec.findtext(".//{*}authors")
+                if not holder:
+                    raise ValueError("No MIT attribution for "+name)
+                notices.setdefault(holder+"\n\nPermission is hereby"+mit, []).append(name)
             elif license_tag.get("type") != "file" or not (package/license_tag.text).is_file():
                 raise ValueError("Missing license file for "+name)
+            else:
+                item["licenses"] = [{"license":{"name":name+" license in Dependency-Licenses.txt"}}]
             item["purl"] = "pkg:nuget/"+name+"@"+version
             for f in sorted(package.iterdir()):
                 if f.is_file() and ("license" in f.name.lower() or "notice" in f.name.lower()):
                     notices.setdefault(f.read_text(encoding="utf-8-sig"), []).append(name)
+        else:
+            item["licenses"] = [{"license":{"id":"MIT"}}]
         components.append(item)
     if rid == "win-x64":
         components.append(dict(type="application", name="@openai/codex", version="0.180.0-win32-x64",
@@ -65,7 +83,7 @@ def inventory(folder, rid):
     (folder/"Dependency-Licenses.txt").write_text("\n".join(
         ", ".join(names)+"\n"+body for body,names in notices.items()), encoding="utf-8")
     sbom = {"bomFormat":"CycloneDX","specVersion":"1.5","version":1,
-            "metadata":{"component":{"type":"application","name":"LimitLoom","version":VERSION}},
+            "metadata":{"component":{"type":"application","name":"LimitLoom","version":VERSION,"licenses":[{"license":{"id":"MIT"}}]}},
             "components":components}
     (folder/"SBOM.cdx.json").write_text(json.dumps(sbom,indent=2)+"\n",encoding="utf-8")
 

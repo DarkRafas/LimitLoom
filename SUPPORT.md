@@ -1,4 +1,4 @@
-LimitLoom help
+LimitLoom help · 1.6.0
 
 Local readings come from this computer. For remote sessions, enable Codex account mode in Preferences. Sign in to the same account and workspace as your other computer. The footer shows the source and time of the reading. An unchanged percentage can be normal.
 
