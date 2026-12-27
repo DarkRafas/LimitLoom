@@ -1,0 +1,50 @@
+name: Build unsigned candidates
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/readers.yml
+  package:
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, rid: win-x64}
+          - {os: macos-latest, rid: osx-arm64}
+          - {os: macos-latest, rid: osx-x64}
+          - {os: ubuntu-latest, rid: linux-x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.405'
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH += ";$([Environment]::GetFolderPath('ProgramFilesX86'))\NSIS"
+          Get-Command makensis -ErrorAction Stop
+          python tools/prepare-codex.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/release.py win-x64 candidate
+      - name: Build Mac or Linux archive
+        if: runner.os != 'Windows'
+        run: python3 tools/release.py ${{ matrix.rid }} candidate
+      - name: Verify package hashes
+        shell: bash
+        run: python${{ runner.os != 'Windows' && '3' || '' }} tools/verify.py candidate ${{ matrix.rid }}
+      - name: Test per-user Windows installation on a fresh runner
+        if: runner.os == 'Windows'
+        run: ./tools/test-installer.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-${{ matrix.rid }}-${{ github.sha }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 14

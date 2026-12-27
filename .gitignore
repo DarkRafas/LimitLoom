@@ -1,0 +1,17 @@
+*.exe
+*.pdb
+*.json
+*.jsonl
+*.zip
+*.sha256
+.vs/
+bin/
+obj/
+!/global.json
+!**/packages.lock.json
+graphify-out/
+
+__pycache__/
+*.pyc
+candidate/
+.DS_Store

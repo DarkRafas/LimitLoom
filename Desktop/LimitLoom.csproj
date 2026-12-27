@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>1.5.2</Version>
+    <Product>LimitLoom</Product>
+    <Company>DarkRafas</Company>
+    <Description>Weekly AI usage monitor</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon Condition="'$(RuntimeIdentifier)' == 'win-x64'">Assets/LimitLoom.ico</ApplicationIcon>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants Condition="'$(PrivatePreview)' == 'true'">$(DefineConstants);PRIVATE_PREVIEW</DefineConstants>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/*.png" />
+    <ProjectReference Include="../Core/Usage.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+    <None Include="../LICENSE;../PRIVACY.md;../SUPPORT.md;../THIRD_PARTY_NOTICES.md" Link="%(Filename).txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../tools/claude_status.py" Link="claude_status.py" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
