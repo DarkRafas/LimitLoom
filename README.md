@@ -7,16 +7,14 @@ Track Codex, Claude Code and Gemini usage on your desktop. Antigravity reports G
 
 ## Downloads
 
-The 1.7.0 source includes Gemini and Antigravity. The 1.6.0 downloads below support Codex and Claude Code.
-
-**LimitLoom 1.6.0 prerelease** · [Release notes](https://github.com/DarkRafas/LimitLoom/releases/tag/v1.6.0) · [SHA-256 checksums](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/SHA256SUMS-all.txt) · [Installation steps](#installation-and-removal)
+**LimitLoom 1.7.0 prerelease** · [Release notes](https://github.com/DarkRafas/LimitLoom/releases/tag/v1.7.0) · [SHA-256 checksums](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/SHA256SUMS-all.txt) · [Installation steps](#installation-and-removal)
 
 | Platform | Download | Status | Components |
 |---|---|---|---|
-| Windows x64 | **[Setup.exe](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-Windows-x64-Setup.exe)** | Unsigned · Per-user installer | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-win-x64.cdx.json) |
-| macOS Apple Silicon | **[ARM64 ZIP](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-osx-arm64.zip)** | Ad hoc signed · Unnotarized | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-osx-arm64.cdx.json) |
-| macOS Intel | **[Intel ZIP](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-osx-x64.zip)** | Ad hoc signed · Unnotarized | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-osx-x64.cdx.json) |
-| Linux x64 | **[tar.gz](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-linux-x64.tar.gz)** | Unsigned · Experimental | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/LimitLoom-1.6.0-linux-x64.cdx.json) |
+| Windows x64 | **[Setup.exe](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-Windows-x64-Setup.exe)** | Unsigned · Per-user installer | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-win-x64.cdx.json) |
+| macOS Apple Silicon | **[ARM64 ZIP](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-osx-arm64.zip)** | Ad hoc signed · Unnotarized | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-osx-arm64.cdx.json) |
+| macOS Intel | **[Intel ZIP](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-osx-x64.zip)** | Ad hoc signed · Unnotarized | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-osx-x64.cdx.json) |
+| Linux x64 | **[tar.gz](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-linux-x64.tar.gz)** | Unsigned · Experimental | [Inventory](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/LimitLoom-1.7.0-linux-x64.cdx.json) |
 
 Windows may show an unknown publisher warning. Apple has not notarized the Mac apps, so Gatekeeper may block them. [All releases](https://github.com/DarkRafas/LimitLoom/releases) · [Build from source](BUILD.md#candidate-builds)
 
@@ -48,19 +46,19 @@ Google reports different windows by plan. Compare **Refresh** with `agy usage`. 
 Copy this prompt into a coding agent that can run commands on your computer.
 
 ```text
-Help me install LimitLoom 1.6.0 from https://github.com/DarkRafas/LimitLoom/releases/tag/v1.6.0.
+Help me install LimitLoom 1.7.0 from https://github.com/DarkRafas/LimitLoom/releases/tag/v1.7.0.
 Identify my OS and hardware architecture. Stop if unsupported or if the same
 or a newer version is installed. Download only the matching release asset.
 Check its SHA-256 against the value below. Stop on any mismatch.
 
-Windows x64 — LimitLoom-1.6.0-Windows-x64-Setup.exe
-41ed6721f7a25a19801a4771e9a3c9d468dceafe3aa87f3a08246f0f7a31b3cf
-macOS Apple Silicon — LimitLoom-1.6.0-osx-arm64.zip
-984b51c5b1a4ceb53c8e12aacb4d3e5fbec95135116334e90448657708ecd546
-macOS Intel — LimitLoom-1.6.0-osx-x64.zip
-d44848eadf0fe1d598270021204a4b00b0da55364d8d484705aa1231320d7d0a
-Linux x64 — LimitLoom-1.6.0-linux-x64.tar.gz
-d016b73d7d1431e9e792ff7202c959036890368a2a3b8ddc839d591e7793e829
+Windows x64 — LimitLoom-1.7.0-Windows-x64-Setup.exe
+1af9a29dc0e9de130a5f81d37c84a75502ef64627bfac9ae8850ed53d48233c1
+macOS Apple Silicon — LimitLoom-1.7.0-osx-arm64.zip
+a7e60bbbc2019f74a1622e78795bd1bed4e250dfdb00530d3b38c7509ea136ed
+macOS Intel — LimitLoom-1.7.0-osx-x64.zip
+a18fbaa313bf7ec85d72e657f97f2b1185b1a10784fe070954d4c70c947d3537
+Linux x64 — LimitLoom-1.7.0-linux-x64.tar.gz
+170329d29c8cd560f55bbdd2877cee4867bb2c8a3dd993f6e116e5f62ced5075
 
 Explain the signing status and ask before installing. Windows and Linux
 are unsigned. Mac builds are ad hoc signed and unnotarized. Linux is experimental.
@@ -69,6 +67,9 @@ Use the interactive Windows installer, move the extracted Mac app to Application
 or extract Linux to a permanent user folder. Do not elevate privileges, bypass
 security warnings, read credentials or inspect usage logs. Stop if blocked.
 Launch once and confirm the widget and tray or menu bar icon work with me.
+Ask which providers I want. Follow the provider guide in Desktop/README.md.
+Let me complete sign-in and choose my plan. Do not change existing status lines
+or enable online checks without my permission.
 ```
 
 ## Installation and removal
@@ -76,12 +77,12 @@ Launch once and confirm the widget and tray or menu bar icon work with me.
 On Windows, open PowerShell in the download folder and run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\LimitLoom-1.6.0-Windows-x64-Setup.exe
+Get-FileHash -Algorithm SHA256 .\LimitLoom-1.7.0-Windows-x64-Setup.exe
 ```
 
-On macOS, run `shasum -a 256` followed by the ZIP filename. On Linux, run `sha256sum LimitLoom-1.6.0-linux-x64.tar.gz`.
+On macOS, run `shasum -a 256` followed by the ZIP filename. On Linux, run `sha256sum LimitLoom-1.7.0-linux-x64.tar.gz`.
 
-Compare the hash with the matching filename in [SHA256SUMS-all.txt](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/SHA256SUMS-all.txt). Stop if it differs. A matching hash verifies file integrity but cannot establish publisher identity.
+Compare the hash with the matching filename in [SHA256SUMS-all.txt](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/SHA256SUMS-all.txt). Stop if it differs. A matching hash verifies file integrity but cannot establish publisher identity.
 
 - **Windows x64** — Quit any running copy from the tray, then open the downloaded installer. The per-user installer includes the Codex client. Choose launch at login during installation or later. Remove it from Installed Apps. Settings are retained unless you select their removal.
 - **macOS** — Check **About This Mac** for an Apple chip or Intel processor. Unzip the matching download and move LimitLoom.app to Applications. If Gatekeeper blocks it, stop. Disable login and quit before moving it to Trash.
@@ -97,7 +98,7 @@ On Mac and Linux, account mode needs a separately installed Codex client. For Cl
 
 **Does it store my password?** The Codex and Antigravity clients manage sign-in. LimitLoom uses their existing sessions when you opt in. See [data storage and controls](PRIVACY.md).
 
-**Can I upgrade from an earlier version?** Quit the old instance first. Keep the same installation path and back up your preferences. The installer retains settings by default. Earlier Codex Weekly Widget installations are separate applications.
+**Can I upgrade from 1.6.0?** Quit the old instance first. Keep the same installation path and back up your preferences. The installer retains settings by default. Earlier Codex Weekly Widget installations are separate applications.
 
 ## Project history
 
@@ -111,4 +112,4 @@ One .NET 10 and Avalonia codebase serves all three platforms. Standard builds do
 
 ## Code signing policy
 
-[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md). The 1.6.0 prerelease is unsigned on Windows. No signing provider has approved this release.
+[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md). The 1.7.0 prerelease is unsigned on Windows. No signing provider has approved this release.
