@@ -39,3 +39,9 @@ Each folder contains an unsigned or ad hoc signed package, a CycloneDX inventory
 4. Obtain maintainer approval before any external signing submission. Verify signatures, notarization, post-signing hashes and clean installs before any public distribution. Retain the previous trusted installer for rollback.
 
 For rollback quit the new process, preserve settings and reinstall the earlier trusted version. Avoid simultaneously running different versions with shared preferences.
+
+## Continuous integration
+
+Run `python3 tools/check_docs.py` from the repository root to check Markdown links to tracked files and headings. Pushes and pull requests limited to the documentation list in that script run only this check. Bundled notices, privacy and support text, mixed changes, unknown comparisons and manual runs get platform checks.
+
+Routine tests use Windows, Linux and macOS 26 Intel. The candidate workflow still runs native tests and packaging on both Intel and Apple Silicon Macs. A separate workflow can retry one unassigned Mac job on a first attempt when GitHub reports hosted runner allocation failure. It never checks out the triggering revision. Test failures, ordinary cancellations and repeat attempts require review.
