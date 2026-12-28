@@ -15,58 +15,54 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: DarkRafas/LimitLoom
       SOURCE: fbb6e710c94b9fc853e0e2dbafdcc907df3bc904
-      ARTIFACT: '18010676076'
-      ARCHIVE_SHA: b55c8235b0915f1fdfded0a482de53a63263fd3ed890e089c55d4fe602380df3
     steps:
-      - name: Verify the approved commit and previously tested run
+      - name: Verify and add Mac and Linux archives to the existing preview
         shell: bash
         run: |
           set -euo pipefail
-          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$SOURCE"
-          for id in 52195224710 52195224645; do
-            gh api "repos/$GH_REPO/actions/runs/$id" | jq -e --arg source "$SOURCE" '.head_sha==$source and .head_branch=="main" and .conclusion=="success"'
+          test "$(gh api repos/$GH_REPO/git/ref/tags/v1.6.0 --jq .object.sha)" = "$SOURCE"
+          gh api repos/$GH_REPO/releases/tags/v1.6.0 | jq -e '.id==500277780 and .prerelease and (.draft|not) and (.assets|length)==3'
+          gh api repos/$GH_REPO/actions/runs/52195224710 | jq -e --arg s "$SOURCE" '.head_sha==$s and .conclusion=="success"'
+          mkdir out tools
+          for f in release.py verify.py; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/tools/$f?ref=$SOURCE" > "tools/$f"
           done
-          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT" | jq -e --arg source "$SOURCE" --arg digest "sha256:$ARCHIVE_SHA" '.workflow_run.id==52195224710 and .name==("unsigned-win-x64-"+$source) and .digest==$digest and .expired==false'
-          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT/zip" > artifact.zip
-          echo "$ARCHIVE_SHA  artifact.zip" | sha256sum -c -
-          unzip -q artifact.zip -d verified
-          cd verified
-          python3 - <<'PY'
-          import hashlib, json, pathlib
-          exe = "LimitLoom-1.6.0-Windows-x64-Setup.exe"
-          bom = "LimitLoom-1.6.0-win-x64.cdx.json"
-          files = {exe, bom}
-          assert {p.name for p in pathlib.Path(".").iterdir()} == files | {"SHA256SUMS"}
-          lines = sorted(hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest()+"  "+f for f in files)
-          assert lines == sorted(pathlib.Path("SHA256SUMS").read_text().splitlines())
-          product = json.loads(pathlib.Path(bom).read_text())["metadata"]["component"]
-          assert (product["name"],product["version"]) == ("LimitLoom","1.6.0")
-          PY
-          sha256sum -c SHA256SUMS
-      - name: Publish only the verified Windows preview and its manifests
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd verified
-          cat > ../notes.md <<'NOTES'
-          **Unsigned Windows x64 prerelease.** Windows may warn that the publisher is unknown. Only install if you trust the source. This preview has no SignPath approval or certificate.
+          mkdir Desktop
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/Desktop/LimitLoom.csproj?ref=$SOURCE" > Desktop/LimitLoom.csproj
+          printf '%s\n' 'd2fee1a557b97b2c8a49ad6697269ca3d07e8d17992c6f753eedb3b78a5dafcd  LimitLoom-1.6.0-win-x64.cdx.json' '41ed6721f7a25a19801a4771e9a3c9d468dceafe3aa87f3a08246f0f7a31b3cf  LimitLoom-1.6.0-Windows-x64-Setup.exe' > out/SHA256SUMS-all.txt
+          while read -r rid id digest; do
+            gh api "repos/$GH_REPO/actions/artifacts/$id" | jq -e --arg n "unsigned-$rid-$SOURCE" --arg d "sha256:$digest" '.workflow_run.id==52195224710 and .name==$n and .digest==$d and .expired==false'
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$rid.zip"
+            echo "$digest  $rid.zip" | sha256sum -c -
+            unzip -q "$rid.zip" -d "$rid"
+            python3 -B tools/verify.py "$rid" "$rid"
+            cat "$rid/SHA256SUMS" >> out/SHA256SUMS-all.txt
+            cp "$rid"/LimitLoom-* out/
+          done <<'ART'
+          osx-arm64 18011045465 960ee0182a2012ad6cd8dac5ca7036b6e55d0ccfad9684a1b27bdb9d27cc4f2f
+          linux-x64 18010556199 12ad6abe3314bcc21ada6e164ab5b41fe6d2f96643146175cd789308a49947aa
+          osx-x64 18009204424 03884f31190b3ad6690ba029b7a5edcb67aabad4d0366bf5a51ad0ef63cc572e
+          ART
+          cat > notes.md <<'NOTES'
+          **LimitLoom 1.6.0 preview** · Windows and Linux packages are unsigned. Mac apps have ad hoc signatures only, with no Developer ID or Apple notarization. No SignPath approval or certificate is in place.
 
           LimitLoom shows weekly Codex and Claude Code usage, remaining allowance and reset times. Keep it in the tray and receive alerts at 75%, 90% and 95%.
 
-          ### Install or upgrade
-          1. Quit any running LimitLoom instance from the tray.
-          2. Download **LimitLoom-1.6.0-Windows-x64-Setup.exe** below. Compare its SHA-256 with the value below or the attached SHA256SUMS.
-          3. Run the per-user installer. Existing preferences are kept by default. Choose whether to start at login.
+          ### Choose your download
+          Quit LimitLoom before upgrading. Verify the package against **SHA256SUMS-all.txt** before opening it. The original SHA256SUMS covers Windows only. Each platform has a CycloneDX component inventory.
 
-          Local Codex reports are the default. For remote sessions, enable account mode in Preferences and sign in to the same workspace. Windows includes the Codex client. Claude Code support uses an optional Python adapter.
+          - **Windows x64** — Run the per-user Setup.exe. Windows may warn about an unknown publisher.
+          - **Mac** — Check About This Mac for an Apple chip (osx-arm64) or Intel processor (osx-x64). Unzip the matching archive and move LimitLoom.app to Applications. If Gatekeeper blocks it, stop. Do not disable security protections.
+          - **Linux x64 (experimental)** — Extract the tar.gz to a permanent location and run ./LimitLoom from the extracted LimitLoom directory.
 
-          This download is for Windows. Mac packages are awaiting notarization and Linux is experimental. The attached CycloneDX inventory lists the packaged components.
+          Local Codex reports are the default. Account mode for remote sessions requires the official Codex client, bundled on Windows and installed separately on Mac and Linux.
 
           ### Code signing policy
           [Signing policy](https://github.com/DarkRafas/LimitLoom/blob/main/CODE_SIGNING.md) · [Privacy](https://github.com/DarkRafas/LimitLoom/blob/main/PRIVACY.md) · [Help](https://github.com/DarkRafas/LimitLoom/blob/main/SUPPORT.md) · [Verified build](https://github.com/DarkRafas/LimitLoom/actions/runs/52195224710)
 
           ### Windows installer SHA-256
+
+              41ed6721f7a25a19801a4771e9a3c9d468dceafe3aa87f3a08246f0f7a31b3cf  LimitLoom-1.6.0-Windows-x64-Setup.exe
           NOTES
-          echo >> ../notes.md
-          sha256sum LimitLoom-1.6.0-Windows-x64-Setup.exe | sed 's/^/    /' >> ../notes.md
-          gh release create v1.6.0 --repo "$GH_REPO" --target "$SOURCE" --title "LimitLoom 1.6.0 · Windows preview" --prerelease --latest=false --notes-file ../notes.md LimitLoom-1.6.0-Windows-x64-Setup.exe LimitLoom-1.6.0-win-x64.cdx.json SHA256SUMS
+          gh release upload v1.6.0 out/*
+          gh release edit v1.6.0 --prerelease --title 'LimitLoom 1.6.0 · Windows, macOS and Linux preview' --notes-file notes.md
