@@ -1,0 +1,78 @@
+name: Publish unsigned 1.7.0 preview
+on:
+  push:
+    branches: [publish-1.7.0-preview]
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'DarkRafas/LimitLoom' && github.actor == 'DarkRafas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 211cd1b43f4d5bb265a6311cc755327bfb4529cb
+          persist-credentials: false
+      - name: Verify the approved 1.7.0 builds and publish all four packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: DarkRafas/LimitLoom
+          SOURCE: 211cd1b43f4d5bb265a6311cc755327bfb4529cb
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$SOURCE"
+          for id in 52406182651 52406182622; do
+            gh api "repos/$GH_REPO/actions/runs/$id" | jq -e --arg s "$SOURCE" '.head_sha==$s and .head_branch=="main" and .event=="push" and .conclusion=="success"'
+          done
+          mkdir out
+          while read -r rid id hash; do
+            gh api "repos/$GH_REPO/actions/artifacts/$id" | jq -e --arg n "unsigned-$rid-$SOURCE" --arg d "sha256:$hash" '.workflow_run.id==52406182651 and .name==$n and .digest==$d and .expired==false'
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$rid.zip"
+            echo "$hash  $rid.zip" | sha256sum -c -
+            unzip -q "$rid.zip" -d "$rid"
+            env -u GH_TOKEN python3 -B tools/verify.py "$rid" "$rid"
+            tr -d '\r' < "$rid/SHA256SUMS" >> out/SHA256SUMS-all.txt
+            cp "$rid"/LimitLoom-1.7.0-* out/
+          done <<'ART'
+          linux-x64 18096737279 26a81f460bbc9d04898518091803215f86f9f537370202be911ff970b0c9fa2d
+          osx-x64 18096476843 9ecd523eb6d6f04209e0a56d74e81d47428c624ac36232e0948c34ed530e1c6b
+          osx-arm64 18095943754 0240ba645ee9ea4cceec0f9a8fa1988535163b1885aa1d72f9c96d8717de1b4f
+          win-x64 18094604361 b85b493d559f96c709b0f8dd8f0e39edc10f3c1285c3b2c16ed2bd22d75b041f
+          ART
+          test "$(wc -l < out/SHA256SUMS-all.txt)" -eq 8
+          (cd out && sha256sum -c SHA256SUMS-all.txt)
+          cat > notes.md <<'NOTES'
+          # LimitLoom 1.7.0
+
+          Monitor weekly AI usage, reset times and threshold alerts from the desktop. This preview adds Gemini and Antigravity quota groups, including five-hour windows where your plan reports them. Both options start off. Existing provider preferences are preserved.
+
+          **Unsigned preview.** Windows and Linux builds are unsigned. Mac apps have ad hoc signatures and no Apple notarization. Gatekeeper may block them. Keep security protections enabled. Linux x64 is experimental.
+
+          ## Install or upgrade
+
+          Quit LimitLoom from the tray or menu bar. Back up your preferences, download the file for your system below and compare its SHA-256 with [SHA256SUMS-all.txt](https://github.com/DarkRafas/LimitLoom/releases/download/v1.7.0/SHA256SUMS-all.txt) before opening it. Each build includes a CycloneDX inventory.
+
+          - **Windows x64** — Run the per-user Setup.exe at the existing install location.
+          - **macOS** — Check About This Mac. Choose osx-arm64 for Apple Silicon or osx-x64 for Intel. Unzip and move LimitLoom.app to Applications. Stop if Gatekeeper blocks it.
+          - **Linux x64** — Extract the tar.gz into a permanent location and run `./LimitLoom` inside its LimitLoom folder.
+
+          ## Connect your providers
+
+          - **Codex** — Keep local reports enabled or select **Use Codex account online** in Preferences and sign in to your usual workspace. Windows bundles the client. Install it separately on Mac and Linux.
+          - **Claude Code** — Enable **Show Claude Code** and open **Claude Code setup**. With Python 3.8+ installed, merge the copied status line into Claude settings, preserve existing configuration and restart Claude Code.
+          - **Gemini** — Install the official Antigravity CLI. Run `agy login`, finish in the browser and return to the terminal for plan selection. Enable **Gemini via Antigravity**.
+          - **Antigravity · Claude + GPT** — Use the same Google sign-in and enable this option for the shared third-party quota. Both options share one check every two minutes.
+
+          [Step-by-step provider guide](https://github.com/DarkRafas/LimitLoom/blob/v1.7.0/Desktop/README.md) · [Troubleshooting](https://github.com/DarkRafas/LimitLoom/blob/v1.7.0/SUPPORT.md)
+
+          Compare Google readings with `agy usage`. Some plans return only weekly Gemini usage. The Gemini web app and AI Studio billing are outside this integration. We verified live weekly Gemini tracking on macOS. Five-hour and third-party quotas were tested with simulated reports. Live Windows Google account testing remains pending.
+
+          ## Code signing policy
+
+          No signing provider has approved this preview. [Code signing policy](https://github.com/DarkRafas/LimitLoom/blob/v1.7.0/CODE_SIGNING.md) · [Privacy](https://github.com/DarkRafas/LimitLoom/blob/v1.7.0/PRIVACY.md) · [Build](https://github.com/DarkRafas/LimitLoom/actions/runs/52406182651) · [Checks](https://github.com/DarkRafas/LimitLoom/actions/runs/52406182622)
+          NOTES
+          gh release create v1.7.0 --repo "$GH_REPO" --target "$SOURCE" --title "LimitLoom 1.7.0 · Gemini and Antigravity" --prerelease --latest=false --notes-file notes.md out/*
