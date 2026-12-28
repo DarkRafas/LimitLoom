@@ -1,6 +1,6 @@
 # Only run on a disposable GitHub-hosted Windows runner.
 $ErrorActionPreference = 'Stop'
-if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Use a fresh hosted runner' }
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:LIMITLOOM_RUNNER -ne 'github-hosted') { throw 'Use a fresh hosted runner' }
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\LimitLoom'
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (Test-Path $dir) { throw 'Unexpected installation' }

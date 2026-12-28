@@ -46,7 +46,7 @@ Section "LimitLoom" Main
   SectionIn RO
   SetOutPath "$INSTDIR"
   SetOverwrite on
-  File "${PAYLOAD}/*"
+  !include "${PAYLOAD_LIST}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\LimitLoom.lnk" "$INSTDIR\LimitLoom.exe"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "LimitLoom"

@@ -44,9 +44,12 @@ inventory(app, "win-x64")
 files = sorted(app.iterdir())
 if any(not f.is_file() or f.is_symlink() or '$' in f.name or '"' in f.name for f in files):
     raise ValueError("Expected flat self-contained publish output")
+# Use native absolute paths for each file. NSIS on Windows rejects mixed-separator globs.
+payload = work / "payload.nsh"
+payload.write_text(''.join(f'File "{f}"\n' for f in files), encoding="utf-8-sig")
 deletes = work / "delete.nsh"
 deletes.write_text(''.join(f'Delete "$INSTDIR\\{f.name}"\n' for f in files))
 flag = "/" if os.name == "nt" else "-"
-options = ["V2", f"DVERSION={version}", f"DOUTPUT={output}", f"DPAYLOAD={app}", f"DDELETE_LIST={deletes}"]
+options = ["V2", f"DVERSION={version}", f"DOUTPUT={output}", f"DPAYLOAD_LIST={payload}", f"DDELETE_LIST={deletes}"]
 subprocess.run(["makensis", *(flag+option for option in options), repo/"tools/windows.nsi"], check=True)
 print(output)
