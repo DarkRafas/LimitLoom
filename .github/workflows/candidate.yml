@@ -47,7 +47,17 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $env:PATH += ";$([Environment]::GetFolderPath('ProgramFilesX86'))\NSIS"
+          # Match the local toolchain. Digest from Microsoft's NSIS.NSIS 3.13 manifest.
+          $url = 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13-setup.exe'
+          $installer = Join-Path $env:RUNNER_TEMP 'nsis-3.13-setup.exe'
+          curl.exe --fail --location --retry 3 --output $installer $url
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $expected = 'DB9A1038BBC0E53FEF24F423FD609979BD578E942F1BE1198DB186D1C42652A3'
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $expected) { throw 'NSIS hash mismatch' }
+          $nsis = Join-Path $env:RUNNER_TEMP 'nsis'
+          $setup = Start-Process -FilePath $installer -ArgumentList "/S /D=$nsis" -Wait -PassThru
+          if ($setup.ExitCode) { throw 'NSIS setup failed' }
+          $env:PATH = "$nsis;$env:PATH"
           Get-Command makensis -ErrorAction Stop
           python tools/prepare-codex.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

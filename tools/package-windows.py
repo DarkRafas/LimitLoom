@@ -1,6 +1,7 @@
 """Build a standard per-user installer with .NET 10, Python 3.9+ and NSIS 3."""
 from pathlib import Path
 import json
+import os
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -45,6 +46,7 @@ if any(not f.is_file() or f.is_symlink() or '$' in f.name or '"' in f.name for f
     raise ValueError("Expected flat self-contained publish output")
 deletes = work / "delete.nsh"
 deletes.write_text(''.join(f'Delete "$INSTDIR\\{f.name}"\n' for f in files))
-subprocess.run(["makensis", "-V2", f"-DVERSION={version}", f"-DOUTPUT={output}",
-                f"-DPAYLOAD={app}", f"-DDELETE_LIST={deletes}", repo / "tools/windows.nsi"], check=True)
+flag = "/" if os.name == "nt" else "-"
+options = ["V2", f"DVERSION={version}", f"DOUTPUT={output}", f"DPAYLOAD={app}", f"DDELETE_LIST={deletes}"]
+subprocess.run(["makensis", *(flag+option for option in options), repo/"tools/windows.nsi"], check=True)
 print(output)
