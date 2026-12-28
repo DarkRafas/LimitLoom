@@ -1,6 +1,11 @@
 # Release history
 
-## 1.6.0 · Unreleased candidate
+## 1.7.0 · Prerelease
+
+- Adds optional Gemini and Claude + GPT model groups through Antigravity CLI. Each group has independent weekly and five-hour readings where reported.
+- Shows remaining counts without inferring percentages and suppresses alerts without a known reset. Existing provider choices are preserved.
+
+## 1.6.0 · Public prerelease
 
 - Tracks weekly local usage by default, with optional Codex account tracking and Claude Code integration.
 - Provides per-user Windows installation, two macOS architectures and an experimental Linux build.

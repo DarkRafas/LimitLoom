@@ -66,6 +66,9 @@ internal sealed class Preferences
     public bool Pinned { get; set; }
     public bool Codex { get; set; } = true;
     public bool CodexOnline { get; set; }
+    public bool Gemini { get; set; }
+    public bool AntigravityModels { get; set; }
+    public Dictionary<string,AlertHistory> GoogleAlerts { get; set; } = new();
     public bool Claude { get; set; } = true;
     public int? X { get; set; }
     public int? Y { get; set; }

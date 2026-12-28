@@ -1,11 +1,13 @@
 <p align="center"><img src="Desktop/Assets/LimitLoom.png" width="84" alt=""></p>
 <h1 align="center">LimitLoom</h1>
-<p align="center">Weekly AI usage, reset times and alerts on your desktop.</p>
-<p align="center"><a href="#downloads">Downloads</a> · <a href="#install-with-an-agent">Install with an agent</a> · <a href="#choose-how-to-track-usage">Tracking modes</a> · <a href="#installation-and-removal">Installation</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CODE_SIGNING.md">Code signing policy</a></p>
+<p align="center">AI usage, reset times and alerts on your desktop.</p>
+<p align="center"><a href="#downloads">Downloads</a> · <a href="#install-with-an-agent">Install with an agent</a> · <a href="#connect-your-providers">Connect providers</a> · <a href="#installation-and-removal">Installation</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CODE_SIGNING.md">Code signing policy</a></p>
 
-See how much of your Codex or Claude Code allowance is left before starting a long task. Keep the widget on top or tuck it into the tray or menu bar. Get an alert at 75%, 90% and 95% used.
+Track Codex, Claude Code and Gemini usage on your desktop. Antigravity reports Gemini and Claude + GPT limits separately. Keep the widget on top or tuck it into the tray or menu bar. Get an alert at 75%, 90% and 95% used.
 
 ## Downloads
+
+The 1.7.0 source includes Gemini and Antigravity. The 1.6.0 downloads below support Codex and Claude Code.
 
 **LimitLoom 1.6.0 prerelease** · [Release notes](https://github.com/DarkRafas/LimitLoom/releases/tag/v1.6.0) · [SHA-256 checksums](https://github.com/DarkRafas/LimitLoom/releases/download/v1.6.0/SHA256SUMS-all.txt) · [Installation steps](#installation-and-removal)
 
@@ -25,17 +27,21 @@ Windows may show an unknown publisher warning. Apple has not notarized the Mac a
 <p><img src="docs/images/LimitLoom-compact.png" width="320" alt="Compact weekly meters"> <img src="docs/images/LimitLoom-settings.png" width="320" alt="Provider, login and notification controls"></p>
 </details>
 
-## Choose how to track usage
+## Connect your providers
 
-| Mode | What you see | When it refreshes |
+Open **Preferences** using the sliders. Select a provider below for step-by-step setup.
+
+| Provider | How to connect | Refresh |
 |---|---|---|
-| Codex local, default | Weekly reports on this computer | Every 15 seconds while active |
-| Codex account, opt-in | The signed-in account, including remote sessions | Every two minutes, with earlier retries on failure |
-| Claude Code, optional | The latest local status line summary | Checks the local file every 15 seconds |
+| [Codex local](Desktop/README.md#codex-on-this-computer) | Leave **Show Codex** on. Use Codex on this computer. | 15 seconds |
+| [Codex across devices](Desktop/README.md#codex-across-devices) | Enable **Use Codex account online**. Sign in to the same workspace. | 2 minutes |
+| [Claude Code](Desktop/README.md#claude-code) | Enable **Show Claude Code**. Open **Claude Code setup** and merge the copied status line into your Claude settings. Requires Python 3.8+. | 15 seconds |
+| [Gemini](Desktop/README.md#gemini-and-antigravity) | Install the Antigravity CLI, run `agy login` and select **Gemini via Antigravity**. | 2 minutes |
+| [Antigravity](Desktop/README.md#gemini-and-antigravity) | Use the same Google login and select **Antigravity · Claude + GPT** for the shared third-party quota. | Same Google check |
 
-Open **Preferences** to select providers, enable alerts at 75%, 90% and 95%, choose launch at login or switch to compact view. Try the tray or menu bar icon before enabling **Close to tray**. Choose **Quit LimitLoom** there to stop background checks.
+Google reports different windows by plan. Compare **Refresh** with `agy usage`. LimitLoom shows the percentage used, so 80% remaining means 20% used. Gemini web and AI Studio API quotas are separate.
 
-**Account mode** uses the official Codex client. Sign in to the same account and workspace you use elsewhere. The footer shows the source and last reading time. Local fallback and cached account data can be older. Use **Refresh** to check again. [Privacy](PRIVACY.md) · [Troubleshooting](SUPPORT.md)
+[Full setup and troubleshooting](Desktop/README.md) · [Alerts and startup](Desktop/README.md#alerts-and-startup) · [Privacy](PRIVACY.md)
 
 ## Install with an agent
 
@@ -89,13 +95,13 @@ On Mac and Linux, account mode needs a separately installed Codex client. For Cl
 
 **Does closing the widget stop checks?** With Close to tray enabled, monitoring continues. Choose Quit LimitLoom from the tray or menu bar to exit.
 
-**Does it store my password?** LimitLoom leaves sign-in to the Codex client. The optional account mode uses that client's session. See [data storage and controls](PRIVACY.md).
+**Does it store my password?** The Codex and Antigravity clients manage sign-in. LimitLoom uses their existing sessions when you opt in. See [data storage and controls](PRIVACY.md).
 
-**Can I update over 1.5.2?** Quit the old instance first. Keep the same installation path and back up your preferences. The installer retains settings by default. Earlier Codex Weekly Widget installations are separate applications.
+**Can I upgrade from an earlier version?** Quit the old instance first. Keep the same installation path and back up your preferences. The installer retains settings by default. Earlier Codex Weekly Widget installations are separate applications.
 
 ## Project history
 
-LimitLoom grew from [Codex Weekly Widget](https://github.com/DarkRafas/codex-weekly-widget). The original Windows widget was followed by a shared cross-platform desktop app. The [earlier releases](https://github.com/DarkRafas/codex-weekly-widget/releases) are historical builds. This independent project is unaffiliated with OpenAI and Anthropic.
+LimitLoom grew from [Codex Weekly Widget](https://github.com/DarkRafas/codex-weekly-widget). The original Windows widget was followed by a shared cross-platform desktop app. The [earlier releases](https://github.com/DarkRafas/codex-weekly-widget/releases) are historical builds. This independent project is unaffiliated with OpenAI, Anthropic and Google.
 
 ## Development
 

@@ -72,7 +72,7 @@ internal sealed partial class Dashboard
     {
         toast?.Close();
         var content=new StackPanel{Spacing=5,Margin=new(16,12)};
-        content.Children.Add(Text("LimitLoom  /  Weekly usage",12,Violet,true));
+        content.Children.Add(Text("LimitLoom  /  Usage alert",12,Violet,true));
         var body=Text(message,14,White,true);
         body.TextWrapping=TextWrapping.Wrap;
         content.Children.Add(body);
@@ -83,7 +83,7 @@ internal sealed partial class Dashboard
                 BorderThickness=new(1),BorderBrush=Ink("#57516B")}};
         var screen=Screens.ScreenFromWindow(this)??Screens.Primary;
         if(screen!=null) popup.Position=new PixelPoint(screen.WorkingArea.Right-(int)(332*screen.Scaling),
-            screen.WorkingArea.Bottom-(int)(128*screen.Scaling));
+            screen.WorkingArea.Bottom-(int)((128+message.Count(c=>c=='\n')*40)*screen.Scaling));
         popup.PointerPressed+=(_,_)=>{popup.Close();Restore();};
         popup.Closed+=(_,_)=>{if(toast==popup)toast=null;};
         toast=popup;
@@ -107,13 +107,28 @@ internal sealed partial class Dashboard
         }
         Update(codex,"Codex",prefs.Codex,prefs.CodexUsage);
         Update(claude,"Claude",prefs.Claude,prefs.ClaudeUsage);
+        var summaries=new List<string>();
+        foreach(var line in quotas)
+        {
+            if(!Enabled(line) || googleReport?.Values.GetValueOrDefault(line.Id) is not { Used: double used } q) continue;
+            if(q.Reset<=now) continue;
+            if(line.Id.EndsWith("-weekly",StringComparison.Ordinal))
+                summaries.Add($"{(line.Gemini?"Gemini":"AG Claude/GPT")} {used:0.#}%");
+            if(q.Reset is not long reset) continue;
+            if(!prefs.GoogleAlerts.TryGetValue(line.Id,out var history) || history==null)
+                prefs.GoogleAlerts[line.Id]=history=new();
+            var previous=history.Reset;
+            bool crossed=history.Observe(new Sample{used_percent=used,resets_at=reset},now);
+            changed |= crossed || previous!=history.Reset;
+            if(crossed && prefs.Alerts) notices.Add($"Antigravity · {line.Title} · {used:0.##}%");
+        }
         if(changed) Save();
         if(notices.Count>0) Notify(string.Join("\n",notices));
         if(tray!=null)
         {
             string Summary(string name,Sample? s)=> s!=null && s.resets_at>now ? $"{name} {s.used_percent:0.##}%" : name+" —";
             tray.ToolTipText="LimitLoom · "+string.Join(" · ",new[]{prefs.Codex?Summary("Codex",codex.Reading):null,
-                prefs.Claude?Summary("Claude",claude.Reading):null}.Where(x=>x!=null));
+                prefs.Claude?Summary("Claude",claude.Reading):null}.Where(x=>x!=null).Concat(summaries));
         }
     }
 

@@ -1,5 +1,7 @@
 LimitLoom third-party notices
 
+Gemini and Antigravity are Google products. The optional Google integration uses a separately installed Antigravity CLI. LimitLoom is unaffiliated with Google and does not redistribute that client.
+
 LimitLoom is an independent MIT-licensed application. OpenAI, Codex, ChatGPT and Claude are names of their respective owners. No affiliation or endorsement is implied.
 
 The self-contained builds include Microsoft .NET, Avalonia, Avalonia Fonts Inter, SkiaSharp, HarfBuzzSharp, MicroCom.Runtime and Tmds.DBus.Protocol. Platform-specific dependencies include ANGLE on Windows. See SBOM.cdx.json for resolved components and Dependency-Licenses.txt for bundled license and notice files. The LimitLoom MIT license applies only to our code.

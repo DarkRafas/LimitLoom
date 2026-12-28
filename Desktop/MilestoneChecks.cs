@@ -29,6 +29,45 @@ internal sealed partial class Dashboard
                 Toggle(false);
                 Assert(!welcome.IsVisible && File.Exists(path),"First launch completed");
             }
+            if(!prefs.Gemini && !prefs.AntigravityModels && prefs.Codex)
+            {
+                void ClickOption(string name)
+                {
+                    var option=general.Children.OfType<CheckBox>().Single(o=>o.Content?.ToString()==name);
+                    option.IsChecked=option.IsChecked!=true;
+                    option.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                }
+                ClickOption("Gemini via Antigravity");
+                ClickOption("Show Codex");
+                Assert(google.IsVisible && !weeklyTitle.IsVisible && quotas.Count(q=>q.IsVisible)==2,"Gemini alone");
+                ClickOption("Gemini via Antigravity");
+                Assert(prefs.Gemini,"At least one quota group");
+                ClickOption("Antigravity · Claude + GPT");
+                await Task.Delay(150);
+                Assert(quotas.All(q=>q.IsVisible) && google.Bounds.Width>0,"All Antigravity windows");
+                var original=googleReport!;
+                var reset=DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeSeconds();
+                googleReport=new(new() {
+                    ["gemini-weekly"]=new(95,null,reset,false),
+                    ["gemini-5h"]=new(75,null,reset,false),
+                    ["3p-weekly"]=new(99,null,null,false),
+                    ["3p-5h"]=new(null,null,reset,true)
+                },DateTimeOffset.UtcNow);
+                bool alerts=prefs.Alerts;
+                prefs.Alerts=false;
+                Observe();
+                Assert(prefs.GoogleAlerts.Count==2 && prefs.GoogleAlerts["gemini-weekly"].Highest==95 &&
+                    prefs.GoogleAlerts["gemini-5h"].Highest==75,"Independent Google thresholds with valid resets");
+                prefs.Alerts=alerts;
+                prefs.GoogleAlerts.Clear();
+                googleReport=original;
+                var saved=System.Text.Json.JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path));
+                Assert(saved is {Gemini:true,AntigravityModels:true,Codex:false},"Antigravity preferences persisted");
+                ClickOption("Show Codex");
+                ClickOption("Gemini via Antigravity");
+                ClickOption("Antigravity · Claude + GPT");
+                Assert(!google.IsVisible && prefs.Codex && !prefs.Claude,"Original providers restored");
+            }
             Assert(tray!=null && tray.IsVisible && tray.Menu!.Items.Count>=(LocalUpdates.Enabled ? 6 : 5),"Tray");
             if(!LocalUpdates.Enabled)
             {

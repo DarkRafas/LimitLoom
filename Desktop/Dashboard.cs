@@ -25,6 +25,7 @@ internal sealed partial class Dashboard : Window, IDisposable
     readonly Preferences prefs;
     readonly ProviderRow codex = new("Codex", CodexMark, Ink("#90CAFF"), null);
     readonly ProviderRow claude;
+    readonly TextBlock weeklyTitle=Text("WEEKLY USAGE",10,Muted,true);
     readonly Border separator = new() { Height = 1, Background = Line };
     readonly StackPanel rows = new(), settings = new() { Spacing = 6, Margin = new(0,12) };
     readonly TextBlock status = Text("Checking local reports", 11, Muted);
@@ -40,7 +41,11 @@ internal sealed partial class Dashboard : Window, IDisposable
     bool CountdownVisible => IsVisible && WindowState!=WindowState.Minimized && rows.IsVisible && !prefs.Compact;
     void ScheduleTick()
     {
-        timer.Interval=schedule.Delay(DateTimeOffset.UtcNow,CountdownVisible,Online,LocalDueNeeded);
+        var now=DateTimeOffset.UtcNow;
+        var delay=schedule.Delay(now,CountdownVisible,Online,LocalDueNeeded);
+        if(GoogleEnabled && googleDue>now && googleDue-now<delay)
+            delay=googleDue-now;
+        timer.Interval=delay<TimeSpan.FromMilliseconds(50) ? TimeSpan.FromMilliseconds(50) : delay;
     }
 
     void Tick()
@@ -48,9 +53,11 @@ internal sealed partial class Dashboard : Window, IDisposable
         var now=DateTimeOffset.UtcNow;
         if(IsVisible && rows.IsVisible && WindowState!=WindowState.Minimized)
         {
+            if(GoogleEnabled && !prefs.Compact) ShowGoogle(now);
             if(prefs.Codex) codex.Tick(now,prefs.Compact);
             if(prefs.Claude) claude.Tick(now,prefs.Compact);
         }
+        if(GoogleEnabled && (now>=googleDue || googleDue-now>PollSchedule.AccountInterval)) _=ReadGoogle();
         if(!busy && schedule.Due(now,Online && !signingIn,LocalDueNeeded)) _=Read();
         ScheduleTick();
     }
@@ -84,7 +91,8 @@ internal sealed partial class Dashboard : Window, IDisposable
             { status.Text = "Settings unavailable"; }
         prefs.CodexUsage ??= new();
         prefs.ClaudeUsage ??= new();
-        if (!prefs.Codex && !prefs.Claude) prefs.Codex = true;
+        prefs.GoogleAlerts ??= new();
+        if (!prefs.Codex && !prefs.Claude && !GoogleEnabled) prefs.Codex = true;
         Title = "LimitLoom";
         Width = 350;
         SizeToContent = SizeToContent.Height;
@@ -114,7 +122,7 @@ internal sealed partial class Dashboard : Window, IDisposable
         }));
         actions.Children.Add(Palette.Action("Close", Exit, Close));
         body.Children.Add(Pair(brand,actions));
-        var label = Text("WEEKLY USAGE", 10, Muted, true);
+        var label = weeklyTitle;
         label.LetterSpacing = 1.5;
         label.Margin = new(0,15,0,0);
         rows.Children.Add(label);
@@ -122,7 +130,8 @@ internal sealed partial class Dashboard : Window, IDisposable
         rows.Children.Add(codex);
         rows.Children.Add(separator);
         rows.Children.Add(claude);
-        body.Children.Add(rows);
+        AddGoogle();
+        body.Children.Add(new ScrollViewer { Content=rows, MaxHeight=510 });
         settings.IsVisible = false;
         settings.Children.Add(Pair(Text("Preferences", 16, White, true),
             Palette.Action("About",null,()=>ShowInfo("About"))));
@@ -135,21 +144,30 @@ internal sealed partial class Dashboard : Window, IDisposable
         var compact = new CheckBox { Content = "Compact view", IsChecked = prefs.Compact };
         var showCodex = new CheckBox { Content = "Show Codex", IsChecked = prefs.Codex };
         var showClaude = new CheckBox { Content = "Show Claude Code", IsChecked = prefs.Claude };
-        foreach (var check in new[] { compact, showCodex, showClaude })
+        var gemini = new CheckBox { Content="Gemini via Antigravity", IsChecked=prefs.Gemini };
+        var other = new CheckBox { Content="Antigravity · Claude + GPT", IsChecked=prefs.AntigravityModels };
+        foreach (var check in new[] { compact, showCodex, showClaude, gemini, other })
         {
             general.Children.Add(check);
             check.Click += (_,_) => {
-                if (showCodex.IsChecked != true && showClaude.IsChecked != true) check.IsChecked = true;
+                if (showCodex.IsChecked != true && showClaude.IsChecked != true && gemini.IsChecked != true && other.IsChecked != true) check.IsChecked = true;
                 prefs.Compact = compact.IsChecked == true;
                 bool changed = prefs.Codex != (showCodex.IsChecked == true);
                 prefs.Codex = showCodex.IsChecked == true;
                 bool claudeChanged=prefs.Claude!=(showClaude.IsChecked==true);
                 prefs.Claude = showClaude.IsChecked == true;
+                if(check==gemini || check==other)
+                {
+                    prefs.Gemini=gemini.IsChecked==true;
+                    prefs.AntigravityModels=other.IsChecked==true;
+                    GoogleChanged();
+                }
                 if(changed) ResetAccount();
                 else if(claudeChanged) _=Read();
                 RenderState(); Save();
             };
         }
+        general.Children.Add(Paragraph("Both Antigravity options check Google online every two minutes. Install the official agy CLI and sign in separately. Run agy usage --json to check compatibility."));
         AddPreferences();
         settings.Children.Add(general);
         settings.Children.Add(help);
@@ -279,6 +297,8 @@ internal sealed partial class Dashboard : Window, IDisposable
     {
         Topmost = prefs.Pinned;
         ((PathIcon)pin.Content!).Foreground = prefs.Pinned ? Violet : Muted;
+        weeklyTitle.IsVisible=prefs.Codex || prefs.Claude;
+        ShowGoogle(DateTimeOffset.Now);
         codex.IsVisible = prefs.Codex;
         claude.IsVisible = prefs.Claude;
         separator.IsVisible = prefs.Codex && prefs.Claude;
@@ -301,6 +321,7 @@ internal sealed partial class Dashboard : Window, IDisposable
     {
         if(disposed) return;
         disposed=true;
+        googleRequest?.Cancel();
         DisposeAccount();
     }
 
@@ -343,6 +364,7 @@ internal sealed partial class Dashboard : Window, IDisposable
     async Task Read(bool manual=false)
     {
         if(stopped)return;
+        if(GoogleEnabled && (manual || googleDue==default)) _=ReadGoogle();
         if (busy) { retry |= manual; return; }
         schedule.StartLocal(DateTimeOffset.UtcNow);
         busy = true;
@@ -374,7 +396,7 @@ internal sealed partial class Dashboard : Window, IDisposable
 
     async Task ReadCodex(bool manual,CancellationToken token)
     {
-        if(!prefs.Codex) { status.Text="Local reports"; return; }
+        if(!prefs.Codex) { status.Text=GoogleEnabled ? "Antigravity · every 2 min" : "Local reports"; return; }
         var requested=DateTimeOffset.UtcNow;
         if(Online && !signingIn && (manual || schedule.AccountDue(requested)))
         {

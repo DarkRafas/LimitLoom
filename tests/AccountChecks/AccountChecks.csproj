@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Desktop/Antigravity.cs" Link="Antigravity.cs" />
     <ProjectReference Include="../../Core/Usage.csproj" />
     <Compile Include="../../Desktop/PollSchedule.cs" Link="PollSchedule.cs" />
     <Compile Include="../../Desktop/CodexAccount.cs" Link="CodexAccount.cs" />

@@ -32,7 +32,7 @@ internal sealed partial class Dashboard
         if(page=="About")
         {
             info.Children.Add(Text($"LimitLoom {LocalUpdates.Current}",16,White,true));
-            info.Children.Add(Paragraph("Independent weekly usage monitor. MIT license. Not affiliated with OpenAI or Anthropic."));
+            info.Children.Add(Paragraph("Independent AI usage monitor. MIT license. No affiliation with Google, OpenAI or Anthropic."));
             foreach(var item in new[]{("Privacy","PRIVACY"),("Support","SUPPORT"),
                 ("License","LICENSE"),("Third-party notices","THIRD_PARTY_NOTICES")})
                 info.Children.Add(Palette.Action(item.Item1,null,()=>ShowInfo(item.Item2)));
